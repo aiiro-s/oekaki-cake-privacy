@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>おえかきデコケーキ</title>
+<meta name="description" content="広告の出ない、ケーキ作りゲーム。iPhone・iPad・Android。">
+<link rel="icon" href="icon.png">
+<link rel="apple-touch-icon" href="icon.png">
+<style>
+	* { box-sizing: border-box; }
+	body {
+		margin: 0; min-height: 100vh; min-height: 100svh; padding: 32px 24px;
+		display: flex; flex-direction: column; align-items: center; justify-content: center;
+		background: #ffe3ec; color: #4a292b; text-align: center;
+		font-family: "Hiragino Maru Gothic ProN", "Hiragino Sans", "Noto Sans JP", sans-serif; line-height: 1.7;
+	}
+	img { width: 144px; height: 144px; border-radius: 32px; }
+	h1 { margin: 20px 0 4px; font-size: 26px; line-height: 1.4; }
+	p { margin: 0; font-size: 16px; }
+	nav { display: flex; flex-direction: column; gap: 14px; width: 100%; max-width: 320px; margin: 28px 0 20px; }
+	a {
+		display: flex; align-items: center; justify-content: center; min-height: 60px; padding: 8px 16px;
+		border: 2px solid #4a292b; border-radius: 30px; background: #fff; color: inherit;
+		font-size: 18px; font-weight: bold; text-decoration: none;
+	}
+	a.main { background: #4a292b; color: #fff; order: -1; }
+	[hidden] { display: none; }
+	#soon { margin-top: 24px; padding: 8px 28px; border-radius: 30px; background: #4a292b; color: #fff; font-size: 20px; font-weight: bold; }
+	a:focus-visible { outline: 4px solid #2f7fa8; outline-offset: 3px; }
+	small { font-size: 14px; }
+</style>
+</head>
+<body>
+<img src="icon.png" alt="">
+<h1>おえかきデコケーキ</h1>
+<p>広告の出ない、ケーキ作りゲーム</p>
+<p id="soon">近日公開</p>
+<nav>
+	<a id="ios" hidden href="https://apps.apple.com/app/id6851757635">App Store で開く</a>
+	<a id="android" hidden href="https://play.google.com/store/apps/details?id=com.mah.oekakicake">Google Play で開く</a>
+</nav>
+<small>基本無料（アプリ内課金あり）<br>iPhone・iPad・Android</small>
+<script>
+	// アプリが店で公開されたら true にする。false の店へは送らず、ボタンも出さない
+	var open = { ios: false, android: false };
+
+	// 端末に合う店へ、自動で送る。だれが開いたかは、記録も送信もしない
+	function storeFor(agent, fingers) {
+		if (/android/i.test(agent)) return "android";
+		if (/iphone|ipad|ipod/i.test(agent)) return "ios";
+		if (/macintosh/i.test(agent) && fingers > 1) return "ios";   // iPad は Mac と名のる。指で触れるかどうかで見分ける
+		return "";
+	}
+	var store = storeFor(navigator.userAgent, navigator.maxTouchPoints || 0);
+	document.getElementById("ios").hidden = !open.ios;
+	document.getElementById("android").hidden = !open.android;
+	document.getElementById("soon").hidden = store ? open[store] : open.ios || open.android;
+	if (store && open[store]) {
+		var link = document.getElementById(store), sent = false;
+		link.className = "main";
+		// 自動で送るのは1回だけ。店から「戻る」で帰ってきたら、ボタンを見せる
+		try { sent = sessionStorage.getItem("sent") === "1"; sessionStorage.setItem("sent", "1"); } catch (e) { }
+		if (!sent) location.href = link.href;
+	}
+</script>
+</body>
+</html>
